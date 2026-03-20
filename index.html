@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Karachi Airflow-Optimized Housing Design</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f5f0e8; color: #2c2c2c; }
+
+  /* COVER PAGE */
+  .cover {
+    background: linear-gradient(135deg, #1a3a4a 0%, #2d6a4f 50%, #1a3a4a 100%);
+    color: white; padding: 60px 40px; text-align: center; min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+  }
+  .cover .badge {
+    background: rgba(255,200,50,0.2); border: 2px solid #ffc832;
+    border-radius: 50px; padding: 8px 24px; font-size: 13px; letter-spacing: 2px;
+    text-transform: uppercase; margin-bottom: 30px; color: #ffc832;
+  }
+  .cover h1 { font-size: clamp(28px, 5vw, 52px); font-weight: 800; line-height: 1.2; margin-bottom: 16px; }
+  .cover h2 { font-size: clamp(16px, 2.5vw, 22px); font-weight: 300; opacity: 0.85; margin-bottom: 40px; }
+  .cover-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+    max-width: 700px; margin: 40px auto;
+  }
+  .cover-stat {
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 12px; padding: 18px 12px; text-align: center;
+  }
+  .cover-stat .num { font-size: 28px; font-weight: 800; color: #ffc832; }
+  .cover-stat .lbl { font-size: 11px; opacity: 0.8; margin-top: 4px; }
+  .cover .meta { opacity: 0.6; font-size: 13px; margin-top: 40px; }
+
+  /* LAYOUT */
+  .page { max-width: 1100px; margin: 0 auto; padding: 40px 20px; }
+  .section { background: white; border-radius: 16px; padding: 36px; margin-bottom: 32px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08); page-break-inside: avoid; }
+  .section-header {
+    display: flex; align-items: center; gap: 16px; margin-bottom: 28px;
+    padding-bottom: 16px; border-bottom: 3px solid #e8f4f0;
+  }
+  .section-icon {
+    width: 52px; height: 52px; border-radius: 14px; display: flex;
+    align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0;
+  }
+  .icon-blue   { background: #e3f0ff; }
+  .icon-green  { background: #e8f8f0; }
+  .icon-orange { background: #fff4e3; }
+  .icon-red    { background: #ffe8e8; }
+  .icon-purple { background: #f0e8ff; }
+  .icon-teal   { background: #e3fbff; }
+  .icon-brown  { background: #fff8e3; }
+  .section-title { font-size: 22px; font-weight: 700; color: #1a3a4a; }
+  .section-sub   { font-size: 13px; color: #888; margin-top: 2px; }
+
+  /* TWO COLUMN */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+  @media(max-width: 700px) { .two-col, .three-col { grid-template-columns: 1fr; } .cover-grid { grid-template-columns: 1fr 1fr; } }
+
+  /* CARDS */
+  .card { background: #f8fffe; border: 1px solid #d0eee6; border-radius: 12px; padding: 20px; }
+  .card.orange { background: #fffbf3; border-color: #f0ddb0; }
+  .card.blue   { background: #f3f8ff; border-color: #b0cef0; }
+  .card.red    { background: #fff3f3; border-color: #f0b0b0; }
+  .card h4 { font-size: 15px; font-weight: 700; color: #1a3a4a; margin-bottom: 10px; }
+  .card ul { padding-left: 18px; font-size: 14px; line-height: 1.9; color: #444; }
+  .card p  { font-size: 14px; line-height: 1.8; color: #444; }
+
+  /* CALLOUT */
+  .callout {
+    background: linear-gradient(135deg, #e8f7f0, #d4f0e4);
+    border-left: 5px solid #2d6a4f; border-radius: 8px;
+    padding: 16px 20px; margin: 20px 0; font-size: 14px; line-height: 1.8; color: #1a3a4a;
+  }
+  .callout.warning { background: linear-gradient(135deg, #fff8e1, #ffecb3); border-color: #f9a825; color: #5d4037; }
+  .callout.danger  { background: linear-gradient(135deg, #fce4ec, #f8bbd9); border-color: #c62828; color: #4a0000; }
+
+  /* STEP LIST */
+  .steps { counter-reset: step; }
+  .step { display: flex; gap: 16px; margin-bottom: 16px; align-items: flex-start; }
+  .step-num {
+    counter-increment: step; content: counter(step);
+    width: 32px; height: 32px; border-radius: 50%; background: #2d6a4f; color: white;
+    display: flex; align-items: center; justify-content: center; font-size: 14px;
+    font-weight: 700; flex-shrink: 0; margin-top: 2px;
+  }
+  .step-num::before { content: counter(step); }
+  .step-body h5 { font-size: 14px; font-weight: 700; margin-bottom: 4px; color: #1a3a4a; }
+  .step-body p  { font-size: 13px; color: #555; line-height: 1.7; }
+
+  /* TABLE */
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { background: #1a3a4a; color: white; padding: 12px 16px; text-align: left; }
+  td { padding: 11px 16px; border-bottom: 1px solid #e5e5e5; color: #444; }
+  tr:nth-child(even) td { background: #f9f9f9; }
+  tr:last-child td { border-bottom: none; }
+
+  /* TAGS */
+  .tag { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; margin: 2px; }
+  .tag.green  { background: #d4edda; color: #155724; }
+  .tag.orange { background: #fdebd0; color: #784212; }
+  .tag.red    { background: #fce4e4; color: #922b21; }
+  .tag.blue   { background: #d6eaf8; color: #1a5276; }
+
+  /* ===== SVG DIAGRAM WRAPPERS ===== */
+  .diagram-wrap {
+    background: #f0f7f4; border: 2px solid #c8e6c9; border-radius: 12px;
+    padding: 20px; overflow-x: auto; text-align: center; margin: 20px 0;
+  }
+  .diagram-title {
+    font-size: 13px; font-weight: 700; color: #2d6a4f; text-align: center;
+    text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px;
+  }
+
+  /* PRINT */
+  @media print {
+    body { background: white; }
+    .cover { min-height: auto; page-break-after: always; }
+    .section { box-shadow: none; border: 1px solid #ddd; page-break-inside: avoid; }
+  }
+
+  /* COMPASS */
+  .compass-wrap { display: flex; justify-content: center; margin: 12px 0; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     COVER PAGE
+══════════════════════════════════════ -->
+<div class="cover">
+  <div class="badge">Engineering Design Report · Karachi 2026</div>
+  <h1>Airflow-Optimized<br>Housing Design</h1>
+  <h2>Passive Ventilation · Odor Resistance · Climate Adaptive<br>Based on Original Sketch by Owner</h2>
+
+  <div class="cover-grid">
+    <div class="cover-stat"><div class="num">8</div><div class="lbl">Design<br>Systems</div></div>
+    <div class="cover-stat"><div class="num">4</div><div class="lbl">Rooms<br>Layout</div></div>
+    <div class="cover-stat"><div class="num">0</div><div class="lbl">Electric<br>Fans Needed</div></div>
+    <div class="cover-stat"><div class="num">SW→NE</div><div class="lbl">Wind<br>Direction</div></div>
+  </div>
+
+  <!-- COVER SVG: House Silhouette -->
+  <svg width="340" height="120" viewBox="0 0 340 120" style="margin-top:20px">
+    <!-- Ground -->
+    <rect x="0" y="100" width="340" height="20" fill="rgba(255,255,255,0.1)" rx="4"/>
+    <!-- House body -->
+    <rect x="60" y="55" width="220" height="48" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.5)" stroke-width="2" rx="4"/>
+    <!-- Roof -->
+    <polygon points="50,55 170,18 290,55" fill="rgba(255,200,50,0.25)" stroke="#ffc832" stroke-width="2"/>
+    <!-- Twig lines on roof -->
+    <line x1="80" y1="50" x2="95" y2="38" stroke="#ffc832" stroke-width="1" opacity="0.6"/>
+    <line x1="110" y1="47" x2="120" y2="32" stroke="#ffc832" stroke-width="1" opacity="0.6"/>
+    <line x1="140" y1="43" x2="148" y2="26" stroke="#ffc832" stroke-width="1" opacity="0.6"/>
+    <line x1="170" y1="41" x2="170" y2="22" stroke="#ffc832" stroke-width="1" opacity="0.6"/>
+    <line x1="200" y1="43" x2="192" y2="26" stroke="#ffc832" stroke-width="1" opacity="0.6"/>
+    <line x1="230" y1="47" x2="220" y2="32" stroke="#ffc832" stroke-width="1" opacity="0.6"/>
+    <line x1="255" y1="51" x2="248" y2="38" stroke="#ffc832" stroke-width="1" opacity="0.6"/>
+    <!-- Chimney / vent -->
+    <rect x="195" y="28" width="16" height="28" fill="rgba(255,255,255,0.2)" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" rx="2"/>
+    <!-- Vent arrows up -->
+    <line x1="203" y1="22" x2="203" y2="10" stroke="#ffc832" stroke-width="2" marker-end="url(#arr)"/>
+    <defs>
+      <marker id="arr" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+        <polygon points="0,0 8,4 0,8" fill="#ffc832"/>
+      </marker>
+      <marker id="arr2" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+        <polygon points="0,0 8,4 0,8" fill="#74c9a5"/>
+      </marker>
+    </defs>
+    <!-- Wind arrows -->
+    <text x="10" y="78" fill="#74c9a5" font-size="10" font-family="Arial">SW</text>
+    <line x1="10" y1="85" x2="55" y2="75" stroke="#74c9a5" stroke-width="2" marker-end="url(#arr2)"/>
+    <line x1="10" y1="72" x2="55" y2="65" stroke="#74c9a5" stroke-width="1.5" opacity="0.6" marker-end="url(#arr2)"/>
+    <!-- Rooms text -->
+    <text x="90"  y="82" fill="white" font-size="9" font-family="Arial" opacity="0.8">Room 2</text>
+    <text x="165" y="82" fill="white" font-size="9" font-family="Arial" opacity="0.8">Lounge</text>
+    <text x="235" y="82" fill="white" font-size="9" font-family="Arial" opacity="0.8">Room 1</text>
+  </svg>
+
+  <div class="meta">Prepared for Construction Review · Karachi, Pakistan · March 2026<br>Based on owner's hand-drawn sketch — Brick + Light Cement + Twig Rope Roof</div>
+</div>
+
+<!-- ══════════════════════════════════════
+     MAIN CONTENT
+══════════════════════════════════════ -->
+<div class="page">
+
+  <!-- ── SECTION 0: ORIGINAL SKETCH SUMMARY ── -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon icon-brown">📐</div>
+      <div>
+        <div class="section-title">Your Original Sketch — Interpreted & Enhanced</div>
+        <div class="section-sub">Owner's hand-drawn floor plan decoded and upgraded</div>
+      </div>
+    </div>
+
+    <!-- FLOOR PLAN SVG -->
+    <div class="diagram-wrap">
+      <div class="diagram-title">Floor Plan — Based on Your Sketch (Enhanced)</div>
+      <svg width="620" height="440" viewBox="0 0 620 440" style="max-width:100%">
+        <defs>
+          <marker id="wa" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+            <polygon points="0,0 8,4 0,8" fill="#2d9cdb"/>
+          </marker>
+          <marker id="wa2" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+            <polygon points="0,0 8,4 0,8" fill="#27ae60"/>
+          </marker>
+          <marker id="wa3" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+            <polygon points="0,0 8,4 0,8" fill="#e74c3c"/>
+          </marker>
+        </defs>
+
+        <!-- Background -->
+        <rect width="620" height="440" fill="#fafffe" rx="8"/>
+
+        <!-- COMPASS -->
+        <g transform="translate(555,35)">
+          <circle cx="0" cy="0" r="28" fill="#1a3a4a" opacity="0.9"/>
+          <text x="0" y="-14" text-anchor="middle" fill="#ffc832" font-size="11" font-weight="bold">N</text>
+          <text x="0" y="20"  text-anchor="middle" fill="white" font-size="9">S</text>
+          <text x="16" y="5"  text-anchor="middle" fill="white" font-size="9">E</text>
+          <text x="-16" y="5" text-anchor="middle" fill="white" font-size="9">W</text>
+          <line x1="0" y1="-22" x2="0" y2="-8" stroke="#ffc832" stroke-width="2.5"/>
+          <line x1="0" y1="8"  x2="0" y2="18"  stroke="white"  stroke-width="1.5"/>
+          <line x1="8"  y1="0" x2="22"  y2="0" stroke="white"  stroke-width="1.5"/>
+          <line x1="-8" y1="0" x2="-22" y2="0" stroke="white"  stroke-width="1.5"/>
+        </g>
+
+        <!-- BOUNDARY WALL -->
+        <rect x="30" y="30" width="500" height="380" fill="none" stroke="#795548" stroke-width="6" rx="6" stroke-dasharray="12,4"/>
+        <text x="170" y="22" fill="#795548" font-size="11" font-weight="700">BOUNDARY WALL (perforated upper section)</text>
+
+        <!-- VERANDA BUFFER (south side) -->
+        <rect x="60" y="320" width="440" height="60" fill="#f0f7e6" stroke="#81c784" stroke-width="2" rx="4"/>
+        <text x="230" y="353" text-anchor="middle" fill="#2d6a4f" font-size="13" font-weight="700">🌿  VERANDA / BUFFER ZONE  🌿</text>
+        <text x="230" y="370" text-anchor="middle" fill="#555" font-size="10">(plants + gravel + covered drain channel)</text>
+
+        <!-- MAIN HOUSE OUTLINE -->
+        <rect x="80" y="80" width="440" height="230" fill="#ffffff" stroke="#1a3a4a" stroke-width="3" rx="4"/>
+
+        <!-- ROOM 2 (top-left) -->
+        <rect x="80" y="80" width="155" height="110" fill="#e8f4fd" stroke="#2980b9" stroke-width="2"/>
+        <text x="157" y="130" text-anchor="middle" fill="#1a3a4a" font-size="14" font-weight="700">ROOM 2</text>
+        <text x="157" y="148" text-anchor="middle" fill="#555" font-size="10">Bedroom</text>
+        <!-- Window (SW side) -->
+        <rect x="80" y="118" width="6" height="30" fill="#ffc832" stroke="#e67e22" stroke-width="1"/>
+        <text x="50" y="137" text-anchor="middle" fill="#2980b9" font-size="9">WIN↔</text>
+
+        <!-- ROOM 1 (top-right) -->
+        <rect x="365" y="80" width="155" height="110" fill="#e8f8ef" stroke="#27ae60" stroke-width="2"/>
+        <text x="442" y="130" text-anchor="middle" fill="#1a3a4a" font-size="14" font-weight="700">ROOM 1</text>
+        <text x="442" y="148" text-anchor="middle" fill="#555" font-size="10">Bedroom</text>
+        <!-- Window -->
+        <rect x="514" y="118" width="6" height="30" fill="#ffc832" stroke="#e67e22" stroke-width="1"/>
+        <text x="540" y="137" text-anchor="middle" fill="#555" font-size="9">EXH↑</text>
+
+        <!-- LOUNGE / OUTSIDE ROOM (center-top) -->
+        <rect x="235" y="80" width="130" height="110" fill="#fff9e6" stroke="#f39c12" stroke-width="2"/>
+        <text x="300" y="127" text-anchor="middle" fill="#1a3a4a" font-size="12" font-weight="700">LOUNGE</text>
+        <text x="300" y="143" text-anchor="middle" fill="#555" font-size="10">Outside Room</text>
+        <!-- Skylight/Roof vent -->
+        <rect x="268" y="90" width="64" height="20" fill="#ffc832" stroke="#e67e22" stroke-width="1.5" rx="3"/>
+        <text x="300" y="104" text-anchor="middle" fill="#1a3a4a" font-size="9" font-weight="700">ROOF VENT ↑</text>
+
+        <!-- PARENTS ROOM (center-bottom) -->
+        <rect x="165" y="190" width="270" height="120" fill="#fde8f5" stroke="#8e44ad" stroke-width="2"/>
+        <text x="300" y="248" text-anchor="middle" fill="#1a3a4a" font-size="14" font-weight="700">PARENTS' ROOM</text>
+        <text x="300" y="266" text-anchor="middle" fill="#555" font-size="10">Master Bedroom · high window on N wall</text>
+        <!-- Cross ventilation arrows in parents room -->
+        <line x1="175" y1="252" x2="225" y2="252" stroke="#27ae60" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#wa2)"/>
+        <line x1="375" y1="252" x2="425" y2="252" stroke="#e74c3c" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#wa3)"/>
+        <!-- Window parents room left -->
+        <rect x="160" y="238" width="6" height="28" fill="#ffc832" stroke="#e67e22" stroke-width="1"/>
+        <!-- Window parents room right - exhaust high -->
+        <rect x="434" y="195" width="6" height="22" fill="#fca" stroke="#e67e22" stroke-width="1"/>
+
+        <!-- CORRIDOR between rooms -->
+        <rect x="235" y="190" width="130" height="40" fill="#f5f5f5" stroke="#999" stroke-width="1" stroke-dasharray="5,3"/>
+        <text x="300" y="215" text-anchor="middle" fill="#777" font-size="10">CORRIDOR</text>
+
+        <!-- INTERNAL COURTYARD / AIR SHAFT (if central open zone) -->
+        <rect x="235" y="190" width="130" height="0" fill="none"/>
+
+        <!-- MAIN ENTRANCE (south, offset) -->
+        <rect x="265" y="308" width="70" height="12" fill="#1a3a4a" stroke="#1a3a4a" stroke-width="1" rx="2"/>
+        <text x="300" y="305" text-anchor="middle" fill="#1a3a4a" font-size="10" font-weight="700">↓ MAIN ENTRY (offset)</text>
+
+        <!-- ── AIRFLOW ARROWS ── -->
+        <!-- SW clean wind enters from left (west-south) -->
+        <line x1="8"  y1="200" x2="72" y2="200" stroke="#2d9cdb" stroke-width="3" marker-end="url(#wa)"/>
+        <line x1="8"  y1="175" x2="72" y2="175" stroke="#2d9cdb" stroke-width="2" opacity="0.6" marker-end="url(#wa)"/>
+        <line x1="8"  y1="225" x2="72" y2="225" stroke="#2d9cdb" stroke-width="2" opacity="0.6" marker-end="url(#wa)"/>
+        <text x="5" y="158" fill="#2d9cdb" font-size="10" font-weight="700">CLEAN</text>
+        <text x="5" y="170" fill="#2d9cdb" font-size="10" font-weight="700">AIR IN</text>
+        <text x="5" y="182" fill="#2d9cdb" font-size="9">(SW wind)</text>
+
+        <!-- Stale air exits right (NE) -->
+        <line x1="528" y1="200" x2="595" y2="200" stroke="#e74c3c" stroke-width="3" marker-end="url(#wa3)"/>
+        <line x1="528" y1="175" x2="595" y2="175" stroke="#e74c3c" stroke-width="2" opacity="0.6" marker-end="url(#wa3)"/>
+        <text x="530" y="160" fill="#e74c3c" font-size="10" font-weight="700">STALE</text>
+        <text x="530" y="172" fill="#e74c3c" font-size="10" font-weight="700">AIR OUT</text>
+        <text x="530" y="184" fill="#e74c3c" font-size="9">(NE exhaust)</text>
+
+        <!-- Stack effect arrow (roof vent) -->
+        <line x1="300" y1="78" x2="300" y2="42" stroke="#f39c12" stroke-width="3" marker-end="url(#wa)"/>
+        <text x="310" y="62" fill="#f39c12" font-size="10" font-weight="700">HOT AIR</text>
+        <text x="310" y="74" fill="#f39c12" font-size="10">RISES ↑</text>
+
+        <!-- Through-flow in house -->
+        <line x1="90"  y1="252" x2="158" y2="252" stroke="#27ae60" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#wa2)"/>
+        <line x1="440" y1="135" x2="520" y2="135" stroke="#e74c3c" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#wa3)"/>
+        <line x1="86"  y1="135" x2="170" y2="135" stroke="#27ae60" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#wa2)"/>
+
+        <!-- LEGEND -->
+        <rect x="60" y="400" width="500" height="30" fill="#f0f7f4" rx="4"/>
+        <line x1="70"  y1="415" x2="100" y2="415" stroke="#2d9cdb" stroke-width="3" marker-end="url(#wa)"/>
+        <text x="105" y="419" fill="#1a3a4a" font-size="11">Fresh Air Flow</text>
+        <line x1="210" y1="415" x2="240" y2="415" stroke="#e74c3c" stroke-width="3" marker-end="url(#wa3)"/>
+        <text x="245" y="419" fill="#1a3a4a" font-size="11">Stale/Hot Air Exit</text>
+        <line x1="370" y1="415" x2="400" y2="415" stroke="#f39c12" stroke-width="3" marker-end="url(#wa)"/>
+        <text x="405" y="419" fill="#1a3a4a" font-size="11">Stack Effect (Roof)</text>
+      </svg>
+    </div>
+
+    <div class="two-col" style="margin-top:20px">
+      <div class="card">
+        <h4>📋 Sketch Interpretation</h4>
+        <ul>
+          <li><strong>Room 1</strong> — Bedroom (NE corner, exhaust side)</li>
+          <li><strong>Room 2</strong> — Bedroom (SW corner, fresh air intake)</li>
+          <li><strong>Lounge/Outside Room</strong> — Center, transition buffer</li>
+          <li><strong>Parents' Room</strong> — Master, cross-ventilated</li>
+          <li><strong>Material:</strong> Brick + Light Cement Plaster</li>
+          <li><strong>Roof:</strong> Twigs bound with ropes (traditional)</li>
+        </ul>
+      </div>
+      <div class="card orange">
+        <h4>⚡ Key Design Enhancements Added</h4>
+        <ul>
+          <li>Roof vent above Lounge for stack effect</li>
+          <li>Offset entry with lobby buffer</li>
+          <li>Veranda on south/polluted side</li>
+          <li>Window sizing asymmetry (large SW, small NE)</li>
+          <li>Raised plinth + sloped drainage</li>
+          <li>Internal airflow path: SW → corridor → NE</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SECTION 1: WIND & ORIENTATION ── -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon icon-blue">🌬️</div>
+      <div>
+        <div class="section-title">Part 1 — Wind & Orientation Strategy</div>
+        <div class="section-sub">Karachi dominant wind: South-West → North-East</div>
+      </div>
+    </div>
+
+    <!-- WIND DIAGRAM -->
+    <div class="diagram-wrap">
+      <div class="diagram-title">Wind Rose & House Orientation — Karachi</div>
+      <svg width="520" height="300" viewBox="0 0 520 300" style="max-width:100%">
+        <defs>
+          <marker id="ww" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+            <polygon points="0,0 8,4 0,8" fill="#2d9cdb"/>
+          </marker>
+          <marker id="ww2" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+            <polygon points="0,0 8,4 0,8" fill="#e74c3c"/>
+          </marker>
+        </defs>
+        <rect width="520" height="300" fill="#f0f7ff" rx="8"/>
+
+        <!-- Wind rose circles -->
+        <circle cx="160" cy="150" r="90" fill="none" stroke="#c8e6ff" stroke-width="1"/>
+        <circle cx="160" cy="150" r="60" fill="none" stroke="#c8e6ff" stroke-width="1"/>
+        <circle cx="160" cy="150" r="30" fill="#fff" stroke="#c8e6ff" stroke-width="1"/>
+
+        <!-- SW dominant wind (thick) -->
+        <line x1="95" y1="215" x2="225" y2="85" stroke="#2d9cdb" stroke-width="8" opacity="0.3"/>
+        <polygon points="88,222 102,208 115,228" fill="#2d9cdb" opacity="0.3"/>
+        <!-- NE arrows (dominant direction) -->
+        <line x1="90" y1="210" x2="230" y2="90" stroke="#2d9cdb" stroke-width="4" marker-end="url(#ww)"/>
+        <text x="65" y="235" fill="#2d9cdb" font-size="12" font-weight="bold">SW</text>
+        <text x="225" y="82" fill="#2d9cdb" font-size="10">NE</text>
+
+        <!-- Secondary winds -->
+        <line x1="115" y1="218" x2="115" y2="90" stroke="#74b9ff" stroke-width="2" opacity="0.5" marker-end="url(#ww)"/>
+        <line x1="160" y1="240" x2="220" y2="100" stroke="#74b9ff" stroke-width="2" opacity="0.4" marker-end="url(#ww)"/>
+
+        <!-- Compass labels -->
+        <text x="155" y="52"  fill="#1a3a4a" font-size="13" font-weight="bold">N</text>
+        <text x="155" y="256" fill="#1a3a4a" font-size="13" font-weight="bold">S</text>
+        <text x="252" y="155" fill="#1a3a4a" font-size="13" font-weight="bold">E</text>
+        <text x="55"  y="155" fill="#1a3a4a" font-size="13" font-weight="bold">W</text>
+
+        <!-- HOUSE BLOCK (right side) rotated ~20° orientation -->
+        <g transform="translate(370,150) rotate(-20)">
+          <!-- House rectangle -->
+          <rect x="-60" y="-45" width="120" height="90" fill="#e8f4fd" stroke="#1a3a4a" stroke-width="2.5" rx="3"/>
+          <!-- SW face (clean intake) -->
+          <rect x="-60" y="-20" width="8" height="15" fill="#2d9cdb" rx="2"/>
+          <rect x="-60" y="5"  width="8" height="15" fill="#2d9cdb" rx="2"/>
+          <text x="-78" y="-5" fill="#2d9cdb" font-size="9" font-weight="bold">INLETS</text>
+          <!-- NE face (exhaust) -->
+          <rect x="52" y="-15" width="8" height="12" fill="#e74c3c" rx="2"/>
+          <text x="55" y="8" fill="#e74c3c" font-size="9">EXHAUST</text>
+          <!-- Internal rooms sketch -->
+          <line x1="-60" y1="0" x2="60" y2="0" stroke="#aaa" stroke-width="1" stroke-dasharray="4,3"/>
+          <line x1="10"  y1="-45" x2="10"  y2="45" stroke="#aaa" stroke-width="1" stroke-dasharray="4,3"/>
+          <text x="-40" y="-18" fill="#555" font-size="8">Rm2</text>
+          <text x="15"  y="-18" fill="#555" font-size="8">Lounge</text>
+          <text x="-40" y="20"  fill="#555" font-size="8">Rm1</text>
+          <text x="15"  y="20"  fill="#555" font-size="8">Parents</text>
+        </g>
+
+        <!-- Angle label -->
+        <text x="308" y="260" fill="#1a3a4a" font-size="11" font-weight="bold">House rotated ~20° from grid</text>
+        <text x="308" y="275" fill="#555" font-size="10">SW face = clean air intake side</text>
+
+        <!-- Wind speed legend -->
+        <rect x="30" y="260" width="200" height="30" fill="rgba(255,255,255,0.8)" rx="4"/>
+        <text x="40" y="278" fill="#1a3a4a" font-size="11" font-weight="700">Karachi Dominant Wind:</text>
+        <text x="175" y="278" fill="#2d9cdb" font-size="11" font-weight="700">SW → NE  (~15-25 km/h)</text>
+      </svg>
+    </div>
+
+    <div class="two-col">
+      <div class="card blue">
+        <h4>Recommended Orientation</h4>
+        <ul>
+          <li>Rotate house <strong>~15–20° from true grid</strong> to face SW directly</li>
+          <li>Longest wall faces SW (clean sea breeze side)</li>
+          <li>Back wall faces NE (toward open land / exhaust side)</li>
+          <li>Avoid north face openings (dust-prone in Karachi winters)</li>
+          <li>Side walls (SE/NW) can have secondary windows</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>Polluted Edge Treatment</h4>
+        <ul>
+          <li>If open drain or garbage area is to the <strong>East</strong> — seal that wall</li>
+          <li>Use only high-level exhaust slots (above 2.5m) on polluted sides</li>
+          <li>Boundary wall on polluted side: solid base + perforated top</li>
+          <li>Plant neem or moringa trees on polluted-facing boundary</li>
+          <li>No doors or large openings on drain-facing wall</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SECTION 2: WINDOW DESIGN ── -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon icon-green">🪟</div>
+      <div>
+        <div class="section-title">Part 2 — Window & Opening Design</div>
+        <div class="section-sub">Low inlet + high exhaust = natural Venturi flow</div>
+      </div>
+    </div>
+
+    <!-- CROSS SECTION SVG -->
+    <div class="diagram-wrap">
+      <div class="diagram-title">Cross-Section View — Airflow Through Rooms</div>
+      <svg width="580" height="260" viewBox="0 0 580 260" style="max-width:100%">
+        <defs>
+          <marker id="af" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+            <polygon points="0,0 8,4 0,8" fill="#27ae60"/>
+          </marker>
+          <marker id="af2" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+            <polygon points="0,0 8,4 0,8" fill="#f39c12"/>
+          </marker>
+        </defs>
+        <rect width="580" height="260" fill="#f9fff6" rx="8"/>
+
+        <!-- Ground -->
+        <rect x="0" y="215" width="580" height="45" fill="#8B7355" opacity="0.3"/>
+        <text x="20" y="235" fill="#5d4037" font-size="11">Ground Level</text>
+
+        <!-- Plinth (raised) -->
+        <rect x="50" y="200" width="480" height="16" fill="#a1887f" opacity="0.7"/>
+        <text x="55" y="213" fill="white" font-size="9" font-weight="bold">RAISED PLINTH (+450mm above grade) — keeps water & smells out</text>
+
+        <!-- WALLS -->
+        <!-- SW wall (left) -->
+        <rect x="50"  y="60" width="18" height="142" fill="#90a4ae"/>
+        <!-- NE wall (right) -->
+        <rect x="512" y="60" width="18" height="142" fill="#90a4ae"/>
+        <!-- Partition wall -->
+        <rect x="285" y="60" width="12" height="100" fill="#b0bec5"/>
+
+        <!-- ROOF (twig bound with ropes) -->
+        <polygon points="40,60 290,20 540,60" fill="#8d6e63" opacity="0.8"/>
+        <polygon points="40,60 290,20 540,60" fill="none" stroke="#5d4037" stroke-width="2"/>
+        <!-- Twig texture lines -->
+        <line x1="80"  y1="56" x2="100" y2="38" stroke="#a1887f" stroke-width="1"/>
+        <line x1="130" y1="50" x2="148" y2="28" stroke="#a1887f" stroke-width="1"/>
+        <line x1="180" y1="44" x2="195" y2="24" stroke="#a1887f" stroke-width="1"/>
+        <line x1="230" y1="39" x2="240" y2="22" stroke="#a1887f" stroke-width="1"/>
+        <line x1="290" y1="36" x2="290" y2="22" stroke="#a1887f" stroke-width="1"/>
+        <line x1="340" y1="39" x2="330" y2="22" stroke="#a1887f" stroke-width="1"/>
+        <line x1="390" y1="44" x2="376" y2="24" stroke="#a1887f" stroke-width="1"/>
+        <line x1="440" y1="50" x2="423" y2="28" stroke="#a1887f" stroke-width="1"/>
+        <line x1="490" y1="56" x2="472" y2="38" stroke="#a1887f" stroke-width="1"/>
+        <text x="250" y="14" fill="#5d4037" font-size="10">Twig Roof (traditional)</text>
+
+        <!-- FLOOR -->
+        <rect x="68" y="198" width="444" height="4" fill="#cfd8dc"/>
+
+        <!-- ROOM LABELS -->
+        <text x="165" y="120" text-anchor="middle" fill="#1a3a4a" font-size="13" font-weight="700">Room 2 / Parents</text>
+        <text x="410" y="120" text-anchor="middle" fill="#1a3a4a" font-size="13" font-weight="700">Room 1 / Lounge</text>
+
+        <!-- LOW INLET WINDOW (SW side, low) -->
+        <rect x="44" y="150" width="12" height="36" fill="#ffc832" stroke="#e67e22" stroke-width="2" rx="2"/>
+        <text x="6" y="162" fill="#2d9cdb" font-size="9" font-weight="bold">LOW</text>
+        <text x="2" y="173" fill="#2d9cdb" font-size="9" font-weight="bold">INLET</text>
+        <text x="4" y="184" fill="#555" font-size="8">0.5m</text>
+        <!-- Dimension arrow for inlet height -->
+        <line x1="30" y1="150" x2="30" y2="186" stroke="#2d9cdb" stroke-width="1.5"/>
+        <text x="15" y="170" fill="#2d9cdb" font-size="8">36cm</text>
+
+        <!-- HIGH EXHAUST WINDOW (NE side, high) -->
+        <rect x="520" y="75" width="12" height="24" fill="#ffab91" stroke="#e64a19" stroke-width="2" rx="2"/>
+        <text x="532" y="86" fill="#e74c3c" font-size="9" font-weight="bold">HIGH</text>
+        <text x="530" y="97" fill="#e74c3c" font-size="9" font-weight="bold">EXHAUST</text>
+        <text x="534" y="108" fill="#555" font-size="8">2.5m+</text>
+
+        <!-- ROOF VENT (stack effect) -->
+        <rect x="270" y="18" width="38" height="14" fill="#ffc832" stroke="#e67e22" stroke-width="2" rx="3"/>
+        <text x="289" y="29" text-anchor="middle" fill="#1a3a4a" font-size="8" font-weight="bold">VENT</text>
+        <!-- Hot air arrows up -->
+        <line x1="289" y1="17" x2="289" y2="5"  stroke="#f39c12" stroke-width="2.5" marker-end="url(#af2)"/>
+
+        <!-- AIRFLOW PATH ARROWS (through house) -->
+        <!-- Enter low left -->
+        <line x1="68" y1="168" x2="120" y2="168" stroke="#27ae60" stroke-width="2.5" marker-end="url(#af)"/>
+        <!-- Flow through room 1 -->
+        <line x1="120" y1="168" x2="200" y2="155" stroke="#27ae60" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#af)"/>
+        <!-- Through partition gap -->
+        <line x1="200" y1="155" x2="297" y2="148" stroke="#27ae60" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#af)"/>
+        <!-- Continue right -->
+        <line x1="297" y1="148" x2="380" y2="140" stroke="#27ae60" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#af)"/>
+        <!-- Rise due to heat -->
+        <line x1="380" y1="140" x2="410" y2="100" stroke="#f39c12" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#af2)"/>
+        <!-- Exit high right -->
+        <line x1="440" y1="90" x2="512" y2="82" stroke="#f39c12" stroke-width="2" marker-end="url(#af2)"/>
+
+        <!-- Stack effect arrows in lounge/central -->
+        <line x1="289" y1="100" x2="289" y2="22" stroke="#f39c12" stroke-width="2" stroke-dasharray="3,2" marker-end="url(#af2)"/>
+
+        <!-- LABELS -->
+        <text x="80"  y="195" fill="#27ae60" font-size="9">1. Cool air enters low</text>
+        <text x="200" y="195" fill="#27ae60" font-size="9">2. Flows across rooms</text>
+        <text x="360" y="195" fill="#f39c12" font-size="9">3. Warms &amp; rises → exits high</text>
+
+        <!-- HEIGHT ANNOTATIONS -->
+        <line x1="535" y1="60" x2="535" y2="200" stroke="#999" stroke-width="1"/>
+        <line x1="530" y1="60"  x2="540" y2="60"  stroke="#999" stroke-width="1"/>
+        <line x1="530" y1="200" x2="540" y2="200" stroke="#999" stroke-width="1"/>
+        <text x="542" y="135" fill="#555" font-size="9">3.0m</text>
+        <text x="542" y="145" fill="#555" font-size="9">height</text>
+      </svg>
+    </div>
+
+    <div class="three-col">
+      <div class="card">
+        <h4>SW Side (Clean Intake)</h4>
+        <ul>
+          <li>Window size: <strong>90cm × 60cm</strong></li>
+          <li>Height from floor: <strong>50–60cm</strong> (low inlet)</li>
+          <li>Fitted with fine mesh (mosquito net)</li>
+          <li>Jali/louvered design to block insects</li>
+          <li>One per bedroom on SW wall</li>
+        </ul>
+      </div>
+      <div class="card orange">
+        <h4>NE Side (Exhaust)</h4>
+        <ul>
+          <li>Window size: <strong>60cm × 30cm</strong> (smaller)</li>
+          <li>Height from floor: <strong>2.4–2.6m</strong> (high exhaust)</li>
+          <li>Tilted louvres angled outward-upward</li>
+          <li>No mesh needed (exhaust only)</li>
+          <li>One per room, near ceiling</li>
+        </ul>
+      </div>
+      <div class="card red">
+        <h4>Roof Vent (Stack Effect)</h4>
+        <ul>
+          <li>Position: above Lounge/central room</li>
+          <li>Size: <strong>40cm × 40cm</strong> minimum</li>
+          <li>Raised cowl to prevent rain entry</li>
+          <li>Can be built from clay pots (traditional)</li>
+          <li>Pulls hot air up continuously</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SECTION 3: BUFFER ZONES ── -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon icon-green">🧱</div>
+      <div>
+        <div class="section-title">Part 3 — Buffer Zones & Protective Layers</div>
+        <div class="section-sub">Boundary walls, verandas, and green filters</div>
+      </div>
+    </div>
+
+    <!-- BUFFER ZONE TOP-DOWN SVG -->
+    <div class="diagram-wrap">
+      <div class="diagram-title">Site Plan — Buffer Zone Layers (Top View)</div>
+      <svg width="540" height="320" viewBox="0 0 540 320" style="max-width:100%">
+        <defs>
+          <marker id="bw" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+            <polygon points="0,0 8,4 0,8" fill="#2d9cdb"/>
+          </marker>
+        </defs>
+        <rect width="540" height="320" fill="#f5f9f0" rx="8"/>
+
+        <!-- Layer 1: Perforated Boundary Wall -->
+        <rect x="20" y="20" width="500" height="280" fill="none" stroke="#795548" stroke-width="5" rx="6" stroke-dasharray="10,5"/>
+        <text x="270" y="14" text-anchor="middle" fill="#795548" font-size="11" font-weight="700">Layer 1: Perforated Boundary Wall (solid below 1m, jali above)</text>
+
+        <!-- Layer 2: Green Buffer Belt -->
+        <!-- SW side green belt -->
+        <rect x="30" y="30" width="16" height="260" fill="#81c784" opacity="0.7" rx="4"/>
+        <text x="38" y="175" fill="#2d6a4f" font-size="9" font-weight="bold" transform="rotate(-90,38,175)">GREEN BELT (neem/moringa)</text>
+
+        <!-- Layer 3: Veranda -->
+        <rect x="55" y="100" width="48" height="120" fill="#ffe0b2" stroke="#e65100" stroke-width="2" rx="3"/>
+        <text x="79" y="158" text-anchor="middle" fill="#e65100" font-size="9" font-weight="bold" transform="rotate(-90,79,158)">VERANDA</text>
+
+        <!-- Layer 4: Main House -->
+        <rect x="110" y="60" width="350" height="200" fill="#e3f2fd" stroke="#1a3a4a" stroke-width="3" rx="4"/>
+
+        <!-- Room labels inside -->
+        <rect x="115" y="65" width="120" height="90" fill="#bbdefb" stroke="#1565c0" stroke-width="1.5" rx="2"/>
+        <text x="175" y="112" text-anchor="middle" fill="#1a3a4a" font-size="11" font-weight="700">ROOM 2</text>
+
+        <rect x="345" y="65" width="110" height="90" fill="#c8e6c9" stroke="#2e7d32" stroke-width="1.5" rx="2"/>
+        <text x="400" y="112" text-anchor="middle" fill="#1a3a4a" font-size="11" font-weight="700">ROOM 1</text>
+
+        <rect x="235" y="65" width="110" height="90" fill="#fff9c4" stroke="#f9a825" stroke-width="1.5" rx="2"/>
+        <text x="290" y="112" text-anchor="middle" fill="#1a3a4a" font-size="11" font-weight="700">LOUNGE</text>
+
+        <rect x="165" y="165" width="220" height="90" fill="#f8bbd9" stroke="#880e4f" stroke-width="1.5" rx="2"/>
+        <text x="275" y="217" text-anchor="middle" fill="#1a3a4a" font-size="12" font-weight="700">PARENTS' ROOM</text>
+
+        <!-- Corridor -->
+        <rect x="235" y="155" width="110" height="12" fill="#eceff1" stroke="#90a4ae" stroke-width="1"/>
+        <text x="290" y="165" text-anchor="middle" fill="#777" font-size="8">corridor</text>
+
+        <!-- NE SIDE: garbage/drain indicator -->
+        <rect x="478" y="80" width="48" height="160" fill="#ffcdd2" stroke="#c62828" stroke-width="1.5" rx="4" stroke-dasharray="5,3"/>
+        <text x="502" y="163" text-anchor="middle" fill="#c62828" font-size="9" font-weight="bold" transform="rotate(90,502,163)">⚠ DRAIN/GARBAGE SIDE</text>
+
+        <!-- Airflow arrows (SW entering) -->
+        <line x1="4"   y1="160" x2="26"  y2="160" stroke="#2d9cdb" stroke-width="3" marker-end="url(#bw)"/>
+        <line x1="4"   y1="145" x2="26"  y2="145" stroke="#2d9cdb" stroke-width="2" opacity="0.5" marker-end="url(#bw)"/>
+        <line x1="4"   y1="175" x2="26"  y2="175" stroke="#2d9cdb" stroke-width="2" opacity="0.5" marker-end="url(#bw)"/>
+        <text x="2" y="135" fill="#2d9cdb" font-size="9" font-weight="bold">CLEAN</text>
+        <text x="2" y="126" fill="#2d9cdb" font-size="9">WIND</text>
+
+        <!-- Labels for layers -->
+        <text x="270" y="300" text-anchor="middle" fill="#1a3a4a" font-size="11" font-weight="700">
+          CLEAN AIR SIDE (SW) ←→ House ←→ EXHAUST SIDE (NE) ⚠
+        </text>
+      </svg>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h4>Veranda Design</h4>
+        <ul>
+          <li>1.5–2m deep covered veranda on SW (entry) side</li>
+          <li>Screens/jali on veranda edges (blocks insects)</li>
+          <li>Acts as thermal buffer — cools incoming air</li>
+          <li>Gravel floor in veranda absorbs heat, releases cool air</li>
+          <li>Raised veranda floor with drain slope away from house</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>Green Buffer Planting</h4>
+        <ul>
+          <li><strong>Neem trees</strong> — natural insect repellent, filters dust</li>
+          <li><strong>Moringa</strong> — fast growing, acts as windbreak</li>
+          <li><strong>Lemongrass</strong> — repels mosquitoes naturally</li>
+          <li>Plant 1–2m from boundary wall on polluted side</li>
+          <li>3 trees minimum on drain-facing wall</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>Boundary Wall Detail:</strong> Build lower 90cm solid (brick/block), upper 60cm as perforated jali or spaced brick pattern. This allows wind to pass through but blocks direct sight of drains, reduces dust, and breaks up odor plumes before they reach the house.
+    </div>
+  </div>
+
+  <!-- ── SECTION 4: COURTYARD / AIR SHAFT ── -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon icon-orange">🌿</div>
+      <div>
+        <div class="section-title">Part 4 — Internal Ventilation: Lounge as Central Air Engine</div>
+        <div class="section-sub">Your Lounge/Outside Room becomes the ventilation core</div>
+      </div>
+    </div>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">Lounge as Ventilation Hub — Pressure & Flow Diagram</div>
+      <svg width="480" height="280" viewBox="0 0 480 280" style="max-width:100%">
+        <defs>
+          <marker id="cv" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+            <polygon points="0,0 8,4 0,8" fill="#f39c12"/>
+          </marker>
+          <marker id="cv2" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+            <polygon points="0,0 8,4 0,8" fill="#27ae60"/>
+          </marker>
+        </defs>
+        <rect width="480" height="280" fill="#fffbf3" rx="8"/>
+
+        <!-- Central lounge (the "engine") -->
+        <rect x="165" y="90" width="150" height="120" fill="#fff9c4" stroke="#f9a825" stroke-width="3" rx="6"/>
+        <text x="240" y="145" text-anchor="middle" fill="#1a3a4a" font-size="13" font-weight="700">LOUNGE</text>
+        <text x="240" y="160" text-anchor="middle" fill="#666" font-size="10">Low pressure zone</text>
+        <text x="240" y="173" text-anchor="middle" fill="#f39c12" font-size="10">draws air in from sides</text>
+
+        <!-- Roof vent above lounge -->
+        <rect x="210" y="58" width="60" height="34" fill="#ffc832" stroke="#e67e22" stroke-width="2" rx="4"/>
+        <text x="240" y="73" text-anchor="middle" fill="#1a3a4a" font-size="10" font-weight="bold">ROOF VENT</text>
+        <text x="240" y="85" text-anchor="middle" fill="#555" font-size="9">40×40cm</text>
+        <!-- Stack arrows up -->
+        <line x1="240" y1="56" x2="240" y2="30" stroke="#f39c12" stroke-width="3" marker-end="url(#cv)"/>
+        <line x1="226" y1="56" x2="218" y2="28" stroke="#f39c12" stroke-width="2" opacity="0.5" marker-end="url(#cv)"/>
+        <line x1="254" y1="56" x2="262" y2="28" stroke="#f39c12" stroke-width="2" opacity="0.5" marker-end="url(#cv)"/>
+        <text x="240" y="20" text-anchor="middle" fill="#f39c12" font-size="10" font-weight="bold">HOT STALE AIR EXITS</text>
+
+        <!-- Room 2 left -->
+        <rect x="30" y="80" width="120" height="140" fill="#bbdefb" stroke="#1565c0" stroke-width="2" rx="4"/>
+        <text x="90" y="152" text-anchor="middle" fill="#1a3a4a" font-size="12" font-weight="700">ROOM 2</text>
+        <!-- Air from room 2 to lounge -->
+        <line x1="155" y1="150" x2="168" y2="150" stroke="#27ae60" stroke-width="2.5" marker-end="url(#cv2)"/>
+        <line x1="155" y1="135" x2="168" y2="138" stroke="#27ae60" stroke-width="1.5" opacity="0.5" marker-end="url(#cv2)"/>
+        <!-- SW fresh air into room 2 -->
+        <line x1="4" y1="150" x2="28" y2="150" stroke="#27ae60" stroke-width="3" marker-end="url(#cv2)"/>
+        <text x="2" y="140" fill="#27ae60" font-size="9" font-weight="bold">FRESH</text>
+        <text x="4" y="128" fill="#27ae60" font-size="9">AIR IN</text>
+
+        <!-- Room 1 right -->
+        <rect x="330" y="80" width="120" height="140" fill="#c8e6c9" stroke="#2e7d32" stroke-width="2" rx="4"/>
+        <text x="390" y="152" text-anchor="middle" fill="#1a3a4a" font-size="12" font-weight="700">ROOM 1</text>
+        <!-- Air from lounge to room 1 -->
+        <line x1="316" y1="150" x2="332" y2="150" stroke="#f39c12" stroke-width="2.5" marker-end="url(#cv)"/>
+        <!-- Exhaust from room 1 -->
+        <line x1="452" y1="150" x2="474" y2="150" stroke="#e74c3c" stroke-width="3"/>
+        <polygon points="466,146 476,150 466,154" fill="#e74c3c"/>
+        <text x="450" y="140" fill="#e74c3c" font-size="9" font-weight="bold">EXHAUST</text>
+        <text x="452" y="128" fill="#e74c3c" font-size="9">OUT NE</text>
+
+        <!-- Parents room below lounge -->
+        <rect x="165" y="215" width="150" height="55" fill="#f8bbd9" stroke="#880e4f" stroke-width="2" rx="4"/>
+        <text x="240" y="247" text-anchor="middle" fill="#1a3a4a" font-size="11" font-weight="700">PARENTS' ROOM</text>
+        <!-- Air into parents room from SW -->
+        <line x1="90" y1="235" x2="163" y2="235" stroke="#27ae60" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#cv2)"/>
+
+        <!-- Pressure label -->
+        <text x="240" y="270" text-anchor="middle" fill="#1a3a4a" font-size="10">
+          Lounge = LOW pressure zone → draws air from all adjacent rooms → exits via roof vent
+        </text>
+      </svg>
+    </div>
+
+    <div class="callout">
+      <strong>How it works:</strong> The Lounge/Outside Room in your sketch is perfectly positioned as the central ventilation engine. When the roof vent above it is open, hot air rises out (stack effect), creating low pressure. This pulls fresh air from Room 2 (SW side) through the corridor and into the Lounge, then up and out. Room 1 and Parents' Room benefit from the same through-flow via internal doors left ajar.
+    </div>
+
+    <div class="two-col" style="margin-top:16px">
+      <div class="card">
+        <h4>Internal Door Strategy</h4>
+        <ul>
+          <li>Doors between rooms: leave 10–15cm gap at bottom</li>
+          <li>Or install ventilation grilles above door frames</li>
+          <li>This allows airflow even when doors are closed</li>
+          <li>Parents' Room door: louvered door or grille insert</li>
+        </ul>
+      </div>
+      <div class="card orange">
+        <h4>Alternative: Vertical Air Shaft</h4>
+        <ul>
+          <li>If courtyard is not possible, build a 50cm × 50cm vertical shaft from ground to 1m above roof</li>
+          <li>Connect each room via grille opening to shaft</li>
+          <li>Cap with clay pot chimney cowl (traditional)</li>
+          <li>Cost: 2–3 courses extra brickwork per floor</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SECTION 5: STACK EFFECT & HEAT EXHAUST ── -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon icon-orange">🌡️</div>
+      <div>
+        <div class="section-title">Part 5 — Stack Effect & Heat Exhaust</div>
+        <div class="section-sub">How your twig roof becomes a passive air conditioner</div>
+      </div>
+    </div>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">Stack Effect — Vertical Section Through Lounge</div>
+      <svg width="340" height="320" viewBox="0 0 340 320" style="max-width:100%">
+        <defs>
+          <marker id="se" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+            <polygon points="0,0 8,4 0,8" fill="#f39c12"/>
+          </marker>
+          <marker id="se2" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+            <polygon points="0,0 8,4 0,8" fill="#27ae60"/>
+          </marker>
+        </defs>
+        <rect width="340" height="320" fill="#fff8f0" rx="8"/>
+
+        <!-- House cross-section -->
+        <!-- Ground -->
+        <rect x="0" y="280" width="340" height="40" fill="#8b7355" opacity="0.3"/>
+        <!-- Walls -->
+        <rect x="60"  y="120" width="16" height="162" fill="#90a4ae"/>
+        <rect x="264" y="120" width="16" height="162" fill="#90a4ae"/>
+        <!-- Plinth -->
+        <rect x="60"  y="272" width="220" height="10" fill="#a1887f"/>
+        <!-- Floor -->
+        <rect x="76"  y="260" width="188" height="6" fill="#cfd8dc"/>
+
+        <!-- Roof triangle (twig) -->
+        <polygon points="50,120 170,50 290,120" fill="#8d6e63" opacity="0.8"/>
+        <polygon points="50,120 170,50 290,120" fill="none" stroke="#5d4037" stroke-width="2"/>
+
+        <!-- Chimney/solar vent -->
+        <rect x="152" y="30" width="36" height="58" fill="#ffc832" stroke="#e67e22" stroke-width="2.5" rx="3"/>
+        <rect x="144" y="18" width="52" height="16" fill="#ffa000" rx="4"/>
+        <text x="170" y="29" text-anchor="middle" fill="white" font-size="8" font-weight="bold">SOLAR</text>
+        <text x="170" y="40" text-anchor="middle" fill="#1a3a4a" font-size="7">CHIMNEY</text>
+        <text x="170" y="52" text-anchor="middle" fill="#1a3a4a" font-size="7">VENT</text>
+        <text x="170" y="64" text-anchor="middle" fill="#1a3a4a" font-size="7">+SUN</text>
+        <text x="170" y="76" text-anchor="middle" fill="#1a3a4a" font-size="7">HEATS AIR</text>
+
+        <!-- Hot air arrows rising through vent -->
+        <line x1="165" y1="17" x2="155" y2="4"  stroke="#f39c12" stroke-width="3" marker-end="url(#se)"/>
+        <line x1="170" y1="17" x2="170" y2="4"  stroke="#f39c12" stroke-width="3" marker-end="url(#se)"/>
+        <line x1="175" y1="17" x2="185" y2="4"  stroke="#f39c12" stroke-width="3" marker-end="url(#se)"/>
+
+        <!-- Temperature gradient shading -->
+        <rect x="76" y="120" width="188" height="50" fill="#ffeb3b" opacity="0.12"/>
+        <rect x="76" y="170" width="188" height="50" fill="#ffeb3b" opacity="0.07"/>
+        <rect x="76" y="220" width="188" height="40" fill="#e3f2fd" opacity="0.3"/>
+
+        <!-- Temperature labels -->
+        <text x="285" y="140" fill="#f57f17" font-size="10" font-weight="bold">HOT</text>
+        <text x="282" y="152" fill="#f57f17" font-size="9">~42°C</text>
+        <text x="285" y="200" fill="#fb8c00" font-size="10">WARM</text>
+        <text x="283" y="212" fill="#fb8c00" font-size="9">~36°C</text>
+        <text x="285" y="252" fill="#1565c0" font-size="10">COOL</text>
+        <text x="283" y="264" fill="#1565c0" font-size="9">~30°C</text>
+
+        <!-- Air rising arrows (inside room) -->
+        <line x1="140" y1="250" x2="140" y2="185" stroke="#f39c12" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#se)"/>
+        <line x1="160" y1="250" x2="160" y2="175" stroke="#f39c12" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#se)"/>
+        <line x1="180" y1="250" x2="180" y2="180" stroke="#f39c12" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#se)"/>
+        <line x1="200" y1="250" x2="200" y2="185" stroke="#f39c12" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#se)"/>
+
+        <!-- Fresh air entering low from left -->
+        <line x1="30"  y1="230" x2="60"  y2="230" stroke="#27ae60" stroke-width="3" marker-end="url(#se2)"/>
+        <text x="2"  y="225" fill="#27ae60" font-size="9" font-weight="bold">COOL</text>
+        <text x="4"  y="236" fill="#27ae60" font-size="9">IN ↗</text>
+
+        <!-- Low inlet window -->
+        <rect x="54" y="218" width="10" height="24" fill="#ffc832" stroke="#e67e22" stroke-width="1.5" rx="1"/>
+
+        <!-- FLOOR LABEL -->
+        <text x="85" y="275" fill="#555" font-size="9">Floor Level (raised plinth)</text>
+        <text x="85" y="295" fill="#795548" font-size="9">Ground (450mm below plinth)</text>
+
+        <!-- PROCESS LABELS -->
+        <text x="20" y="310" fill="#1a3a4a" font-size="8">① Cool air enters low → ② Heats up &amp; rises → ③ Exits via roof vent</text>
+      </svg>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h4>Your Twig Roof — A Passive Advantage</h4>
+        <p>Traditional twig roofs have natural air gaps between twigs. These small gaps allow hot trapped air to escape continuously. This means your roof already acts as a distributed vent — no need for expensive modifications. Adding a raised vent at the apex amplifies this effect significantly.</p>
+      </div>
+      <div class="card orange">
+        <h4>Solar Chimney (Optional Upgrade)</h4>
+        <ul>
+          <li>Paint the vent pipe <strong>black</strong> — absorbs sunlight</li>
+          <li>Black surface heats air inside the pipe faster</li>
+          <li>Creates stronger updraft even on low-wind days</li>
+          <li>Cost: 1–2 extra courses of brickwork + dark paint</li>
+          <li>Can increase air change rate by 40–60%</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SECTION 6: ENTRY DESIGN ── -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon icon-purple">🚪</div>
+      <div>
+        <div class="section-title">Part 6 — Entry & Access Design</div>
+        <div class="section-sub">Offset entrance + lobby buffer = insect & odor barrier</div>
+      </div>
+    </div>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">Entry Buffer Strategy — Top View Detail</div>
+      <svg width="440" height="220" viewBox="0 0 440 220" style="max-width:100%">
+        <defs>
+          <marker id="en" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+            <polygon points="0,0 8,4 0,8" fill="#27ae60"/>
+          </marker>
+        </defs>
+        <rect width="440" height="220" fill="#f5f0ff" rx="8"/>
+
+        <!-- Boundary -->
+        <rect x="20" y="20" width="400" height="180" fill="none" stroke="#795548" stroke-width="4" rx="4" stroke-dasharray="8,4"/>
+
+        <!-- Boundary gate offset from main door -->
+        <rect x="180" y="16" width="50" height="8" fill="#f5f0ff"/>
+        <text x="205" y="14" text-anchor="middle" fill="#795548" font-size="10">GATE</text>
+        <line x1="180" y1="20" x2="230" y2="20" stroke="#ffc832" stroke-width="4"/>
+
+        <!-- Path to door (zigzag/offset) -->
+        <polyline points="205,28 205,65 160,65 160,100" fill="none" stroke="#795548" stroke-width="2" stroke-dasharray="4,3"/>
+        <!-- Path arrow -->
+        <line x1="158" y1="90" x2="158" y2="105" stroke="#27ae60" stroke-width="2" marker-end="url(#en)"/>
+        <text x="135" y="80" fill="#555" font-size="9">Offset path</text>
+        <text x="135" y="92" fill="#555" font-size="9">(not direct)</text>
+
+        <!-- LOBBY / TRANSITION SPACE -->
+        <rect x="100" y="100" width="100" height="70" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2" rx="4"/>
+        <text x="150" y="133" text-anchor="middle" fill="#1a3a4a" font-size="11" font-weight="700">LOBBY /</text>
+        <text x="150" y="147" text-anchor="middle" fill="#1a3a4a" font-size="11" font-weight="700">BUFFER</text>
+        <text x="150" y="160" text-anchor="middle" fill="#666" font-size="9">mesh screen door</text>
+
+        <!-- Main house door -->
+        <rect x="200" y="120" width="10" height="30" fill="#1a3a4a" rx="2"/>
+        <text x="215" y="135" fill="#1a3a4a" font-size="10" font-weight="bold">MAIN</text>
+        <text x="215" y="147" fill="#1a3a4a" font-size="10" font-weight="bold">DOOR</text>
+
+        <!-- Main house -->
+        <rect x="210" y="60" width="190" height="130" fill="#e3f2fd" stroke="#1a3a4a" stroke-width="2.5" rx="4"/>
+        <text x="305" y="130" text-anchor="middle" fill="#1a3a4a" font-size="12" font-weight="700">INTERIOR</text>
+        <text x="305" y="145" text-anchor="middle" fill="#555" font-size="10">Living Rooms</text>
+
+        <!-- Insects blocked label -->
+        <text x="60" y="45" fill="#e74c3c" font-size="10" font-weight="bold">✕ INSECTS BLOCKED</text>
+        <text x="55" y="58" fill="#e74c3c" font-size="9">by lobby screen door</text>
+
+        <!-- Airflow enters lobby from SW -->
+        <line x1="4"  y1="135" x2="96" y2="135" stroke="#27ae60" stroke-width="2.5" marker-end="url(#en)"/>
+        <text x="2" y="125" fill="#27ae60" font-size="9" font-weight="bold">AIR IN</text>
+
+        <!-- Screen door indicator -->
+        <line x1="200" y1="100" x2="200" y2="170" stroke="#4caf50" stroke-width="3" stroke-dasharray="3,2"/>
+        <text x="172" y="98" fill="#4caf50" font-size="9">SCREEN</text>
+        <text x="172" y="108" fill="#4caf50" font-size="9">DOOR</text>
+      </svg>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h4>Offset Entrance Design Rules</h4>
+        <ul>
+          <li>Gate and main door should <strong>NOT be in direct line</strong></li>
+          <li>90° turn or staggered path between gate and door</li>
+          <li>This prevents direct wind blast and insect corridor</li>
+          <li>Lobby: 1.5–2m × 1.5m with screen door</li>
+          <li>Small step up into lobby (raised threshold)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>Screen & Insect Defense</h4>
+        <ul>
+          <li>Outer door: bamboo/jali or insect mesh screen</li>
+          <li>Inner door: solid wood — provides odor seal</li>
+          <li>Mosquito net on all inlet windows (SW side)</li>
+          <li>Door sweeps on all bottom edges</li>
+          <li>Plant lemongrass near entrance</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SECTION 7: DRAINAGE & SANITATION ── -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon icon-teal">🧼</div>
+      <div>
+        <div class="section-title">Part 7 — Drainage & Sanitation Defense</div>
+        <div class="section-sub">Raised plinth + sealed drains = no ground odors</div>
+      </div>
+    </div>
+
+    <!-- DRAINAGE CROSS SECTION -->
+    <div class="diagram-wrap">
+      <div class="diagram-title">Foundation & Drainage Cross-Section</div>
+      <svg width="520" height="200" viewBox="0 0 520 200" style="max-width:100%">
+        <rect width="520" height="200" fill="#f0fffe" rx="8"/>
+
+        <!-- Sky/air -->
+        <rect x="0" y="0" width="520" height="40" fill="#e3f2fd" opacity="0.5"/>
+
+        <!-- House wall -->
+        <rect x="200" y="0" width="24" height="120" fill="#90a4ae"/>
+        <text x="212" y="135" text-anchor="middle" fill="#455a64" font-size="9">WALL</text>
+
+        <!-- Plinth (+450mm) -->
+        <rect x="120" y="100" width="280" height="24" fill="#8d6e63"/>
+        <text x="260" y="116" text-anchor="middle" fill="white" font-size="10" font-weight="bold">RAISED PLINTH (+450mm)</text>
+
+        <!-- Floor slab -->
+        <rect x="120" y="90" width="280" height="12" fill="#b0bec5"/>
+        <text x="420" y="100" fill="#455a64" font-size="9">Floor slab</text>
+
+        <!-- Ground level -->
+        <rect x="0" y="124" width="520" height="8" fill="#5d4037" opacity="0.5"/>
+        <text x="10" y="138" fill="#5d4037" font-size="10">Ground Level (0mm)</text>
+
+        <!-- Drainage trench / slope -->
+        <polygon points="0,132 120,132 120,160 0,180" fill="#81d4fa" opacity="0.5"/>
+        <text x="40" y="165" fill="#0277bd" font-size="9">Slope: 1:50</text>
+        <text x="30" y="178" fill="#0277bd" font-size="9">(away from house)</text>
+
+        <!-- Covered drain channel -->
+        <rect x="10" y="155" width="105" height="12" fill="#29b6f6" opacity="0.6" rx="2"/>
+        <text x="62" y="165" text-anchor="middle" fill="#01579b" font-size="8" font-weight="bold">COVERED DRAIN CHANNEL</text>
+
+        <!-- P-TRAP indicator -->
+        <path d="M 380,90 Q 390,110 400,90 Q 410,70 420,90" fill="none" stroke="#4caf50" stroke-width="3"/>
+        <text x="370" y="80" fill="#2e7d32" font-size="9" font-weight="bold">P-TRAP</text>
+        <text x="368" y="68" fill="#555" font-size="8">(water seal prevents</text>
+        <text x="368" y="58" fill="#555" font-size="8">sewer gas entry)</text>
+
+        <!-- Plinth height arrow -->
+        <line x1="105" y1="90"  x2="105" y2="124" stroke="#e74c3c" stroke-width="2"/>
+        <line x1="100" y1="90"  x2="110" y2="90"  stroke="#e74c3c" stroke-width="2"/>
+        <line x1="100" y1="124" x2="110" y2="124" stroke="#e74c3c" stroke-width="2"/>
+        <text x="65" y="108" fill="#e74c3c" font-size="9" font-weight="bold">450mm</text>
+        <text x="65" y="120" fill="#e74c3c" font-size="8">PLINTH</text>
+        <text x="65" y="131" fill="#e74c3c" font-size="8">HEIGHT</text>
+
+        <!-- Subsoil barrier (DPC) -->
+        <rect x="120" y="122" width="280" height="3" fill="#ffc832"/>
+        <text x="420" y="127" fill="#f57f17" font-size="8" font-weight="bold">DPC (damp proof course)</text>
+      </svg>
+    </div>
+
+    <div class="three-col">
+      <div class="card">
+        <h4>Raised Plinth (Critical)</h4>
+        <ul>
+          <li>Minimum <strong>450mm</strong> above grade</li>
+          <li>Keeps sewer gases below house level</li>
+          <li>Prevents monsoon flooding entry</li>
+          <li>DPC (damp proof course) at plinth level</li>
+        </ul>
+      </div>
+      <div class="card orange">
+        <h4>Slope & Drainage</h4>
+        <ul>
+          <li>All external ground slopes <strong>1:50</strong> away from house</li>
+          <li>Covered drain channels on all sides</li>
+          <li>No standing water within 3m of house</li>
+          <li>Drain outlets away from prevailing wind</li>
+        </ul>
+      </div>
+      <div class="card red">
+        <h4>P-Traps & Seals</h4>
+        <ul>
+          <li>Every drain pipe: P-trap or S-trap installed</li>
+          <li>Water seal prevents sewer gas entry</li>
+          <li>Bathroom drains: check seals every 6 months</li>
+          <li>Squat toilet: always sealed cover when not in use</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout warning">
+      <strong>Critical Warning:</strong> In Karachi, many house odor problems are NOT from outside — they come from dry P-traps (floor drains that haven't been used for weeks). Pour water into all floor drains regularly. This simple act prevents 60–70% of internal sewer smell issues.
+    </div>
+  </div>
+
+  <!-- ── SECTION 8: POSITIVE PRESSURE STRATEGY ── -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon icon-teal">🌬️</div>
+      <div>
+        <div class="section-title">Part 8 — Air Pressure Strategy</div>
+        <div class="section-sub">Slight positive indoor pressure = contaminants cannot enter</div>
+      </div>
+    </div>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">Positive Pressure Design — Inlet vs Outlet Sizing</div>
+      <svg width="480" height="200" viewBox="0 0 480 200" style="max-width:100%">
+        <defs>
+          <marker id="pp" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+            <polygon points="0,0 8,4 0,8" fill="#1565c0"/>
+          </marker>
+          <marker id="pp2" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+            <polygon points="0,0 8,4 0,8" fill="#c62828"/>
+          </marker>
+        </defs>
+        <rect width="480" height="200" fill="#f0f7ff" rx="8"/>
+
+        <!-- House box -->
+        <rect x="120" y="40" width="240" height="130" fill="#e8f4fd" stroke="#1a3a4a" stroke-width="3" rx="6"/>
+        <text x="240" y="105" text-anchor="middle" fill="#1a3a4a" font-size="14" font-weight="700">INDOOR</text>
+        <text x="240" y="120" text-anchor="middle" fill="#1565c0" font-size="11">POSITIVE PRESSURE</text>
+        <text x="240" y="135" text-anchor="middle" fill="#1565c0" font-size="10">(air wants to push OUT)</text>
+
+        <!-- LARGE INLET (SW) -->
+        <rect x="100" y="80" width="24" height="50" fill="#2196f3" rx="3"/>
+        <text x="60" y="95"  fill="#1565c0" font-size="10" font-weight="bold">LARGE</text>
+        <text x="60" y="107" fill="#1565c0" font-size="10" font-weight="bold">INLET</text>
+        <text x="60" y="119" fill="#555" font-size="9">90×60cm</text>
+        <!-- Big arrows in -->
+        <line x1="26" y1="100" x2="98" y2="100" stroke="#1565c0" stroke-width="5" marker-end="url(#pp)"/>
+        <line x1="26" y1="115" x2="98" y2="115" stroke="#1565c0" stroke-width="4" opacity="0.6" marker-end="url(#pp)"/>
+        <line x1="26" y1="85"  x2="98" y2="88"  stroke="#1565c0" stroke-width="3" opacity="0.4" marker-end="url(#pp)"/>
+
+        <!-- SMALL OUTLET (NE) -->
+        <rect x="356" y="55" width="18" height="26" fill="#ef9a9a" rx="3"/>
+        <text x="378" y="65"  fill="#c62828" font-size="10" font-weight="bold">SMALL</text>
+        <text x="378" y="77"  fill="#c62828" font-size="10" font-weight="bold">EXHAUST</text>
+        <text x="378" y="88"  fill="#555" font-size="9">60×25cm</text>
+        <!-- Small arrows out -->
+        <line x1="376" y1="68" x2="430" y2="68" stroke="#c62828" stroke-width="3" marker-end="url(#pp2)"/>
+        <line x1="376" y1="78" x2="430" y2="78" stroke="#c62828" stroke-width="2" opacity="0.5" marker-end="url(#pp2)"/>
+
+        <!-- Ratio label -->
+        <text x="240" y="165" text-anchor="middle" fill="#1a3a4a" font-size="11" font-weight="700">
+          INLET AREA ≥ 1.5× OUTLET AREA
+        </text>
+        <text x="240" y="180" text-anchor="middle" fill="#555" font-size="10">
+          More air comes in than can exit → slight positive pressure maintained
+        </text>
+
+        <!-- Contaminated air blocked -->
+        <line x1="450" y1="120" x2="380" y2="120" stroke="#e74c3c" stroke-width="2" stroke-dasharray="4,3"/>
+        <text x="425" y="138" fill="#e74c3c" font-size="10">✕ ODORS</text>
+        <text x="425" y="150" fill="#e74c3c" font-size="10">BLOCKED</text>
+        <text x="437" y="115" fill="#e74c3c" font-size="16" font-weight="bold">⊘</text>
+      </svg>
+    </div>
+
+    <table style="margin-top:16px">
+      <tr>
+        <th>Opening Type</th>
+        <th>Location</th>
+        <th>Size</th>
+        <th>Height from Floor</th>
+        <th>Purpose</th>
+      </tr>
+      <tr>
+        <td>Main Inlet Window</td>
+        <td>SW wall (per room)</td>
+        <td>90cm × 60cm</td>
+        <td>50–60cm</td>
+        <td>Fresh air intake (large)</td>
+      </tr>
+      <tr>
+        <td>High Exhaust Slot</td>
+        <td>NE wall (per room)</td>
+        <td>60cm × 25cm</td>
+        <td>2.4–2.6m (near ceiling)</td>
+        <td>Stale air exit (small)</td>
+      </tr>
+      <tr>
+        <td>Roof Vent (Lounge)</td>
+        <td>Roof apex, center</td>
+        <td>40cm × 40cm</td>
+        <td>Roof apex (~3.5m)</td>
+        <td>Stack effect exhaust</td>
+      </tr>
+      <tr>
+        <td>Door Grille</td>
+        <td>Above each internal door</td>
+        <td>30cm × 15cm</td>
+        <td>2.1m</td>
+        <td>Cross-room airflow</td>
+      </tr>
+      <tr>
+        <td>Veranda Jali</td>
+        <td>Veranda screen edges</td>
+        <td>Full height</td>
+        <td>0–2m</td>
+        <td>Insect block + air pre-filter</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- ── SECTION: MATERIALS & BUILD GUIDE ── -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon icon-brown">🧱</div>
+      <div>
+        <div class="section-title">Materials & Build Guide (Pakistan-Specific)</div>
+        <div class="section-sub">All materials locally available in Karachi</div>
+      </div>
+    </div>
+
+    <div class="three-col">
+      <div class="card">
+        <h4>Walls (Your Design)</h4>
+        <ul>
+          <li>Standard clay brick (9″ wall)</li>
+          <li>Cement + lime plaster (both sides)</li>
+          <li>Lime plaster: slightly porous — good for humidity regulation</li>
+          <li>Paint with lime wash (breathable, anti-fungal)</li>
+          <li>No synthetic paints on interior — blocks moisture</li>
+        </ul>
+      </div>
+      <div class="card orange">
+        <h4>Roof (Your Design — Twig + Rope)</h4>
+        <ul>
+          <li>Bamboo or twig frame: natural insulation</li>
+          <li>Bind with jute rope or wire — your design is correct</li>
+          <li><strong>Add:</strong> 5cm mud/clay layer over twigs for thermal mass</li>
+          <li><strong>Add:</strong> Lime wash on mud for waterproofing</li>
+          <li>Leave central vent gap at apex (roof vent)</li>
+          <li>Roof overhang: min 60cm on all sides (shades walls)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>Ventilation Components</h4>
+        <ul>
+          <li>Mosquito mesh: standard aluminium fly mesh</li>
+          <li>Roof vent cowl: clay pot (matka) inverted — traditional, free</li>
+          <li>Window frames: steel or aluminium (rust-resistant)</li>
+          <li>Jali screens: precast concrete or fired clay (local)</li>
+          <li>P-traps: standard PVC (widely available)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>Cost Note:</strong> All ventilation enhancements described in this document (roof vent, window sizing, veranda screen, P-traps, raised plinth) add approximately <strong>5–8% to total construction cost</strong> but deliver lifetime passive cooling and odor protection with zero running cost or electricity.
+    </div>
+  </div>
+
+  <!-- ── SECTION: STEP-BY-STEP IMPLEMENTATION ── -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon icon-purple">📋</div>
+      <div>
+        <div class="section-title">Step-by-Step Implementation Checklist</div>
+        <div class="section-sub">For site engineer / contractor</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num"></div>
+            <div class="step-body">
+              <h5>Site Orientation</h5>
+              <p>Before laying foundation, use compass to identify SW direction. Orient the longest wall of the house to face SW. Mark on ground.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num"></div>
+            <div class="step-body">
+              <h5>Raise the Plinth</h5>
+              <p>Build plinth minimum 450mm above final grade. Lay DPC (damp proof course) membrane at plinth level before brickwork continues.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num"></div>
+            <div class="step-body">
+              <h5>Drain Slope</h5>
+              <p>During ground preparation: ensure all external surfaces slope 1:50 away from house walls on all sides.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num"></div>
+            <div class="step-body">
+              <h5>Window Openings</h5>
+              <p>SW wall (Room 2 + Parents' Room): leave large window openings (90×60cm) at 50cm height. NE wall: leave small slots (60×25cm) at 2.4m height.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num"></div>
+            <div class="step-body">
+              <h5>Door Grilles</h5>
+              <p>Above every internal door frame, leave a 30cm × 15cm opening. Fill with precast concrete jali or aluminium louvres.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="steps" style="counter-reset: step 5">
+          <div class="step">
+            <div class="step-num"></div>
+            <div class="step-body">
+              <h5>Roof Vent Shaft</h5>
+              <p>At the apex above the Lounge, leave a 40×40cm opening in the twig roof. Build a small raised brick collar (20cm high) around it. Cap with inverted clay pot (matka) as traditional cowl.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num"></div>
+            <div class="step-body">
+              <h5>Veranda & Lobby</h5>
+              <p>Build 1.5m deep veranda on SW (entry) side. Install bamboo jali or mesh screen on veranda edges. Create offset/angled pathway from gate to main door.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num"></div>
+            <div class="step-body">
+              <h5>P-Traps on All Drains</h5>
+              <p>Install PVC P-traps on every floor drain, sink, and bathroom fitting. This single step eliminates most sewer smell issues in Karachi houses.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num"></div>
+            <div class="step-body">
+              <h5>Boundary Wall</h5>
+              <p>Lower 90cm: solid brick. Upper 60cm: perforated jali or spaced brick (2–3cm gaps). On drain-facing side: plant neem/moringa trees inside wall.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num"></div>
+            <div class="step-body">
+              <h5>Install Mosquito Mesh</h5>
+              <p>Fit aluminium fly mesh on all SW inlet windows. Mesh stays inside the window frame — clean every 2–3 months to maintain airflow.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SECTION: TRADE-OFFS & LIMITATIONS ── -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon icon-red">⚠️</div>
+      <div>
+        <div class="section-title">Trade-offs & Limitations</div>
+        <div class="section-sub">Honest engineering assessment</div>
+      </div>
+    </div>
+
+    <table>
+      <tr>
+        <th>Factor</th>
+        <th>Passive Design Limitation</th>
+        <th>Mitigation / Workaround</th>
+      </tr>
+      <tr>
+        <td><span class="tag red">Monsoon</span> Heavy rain</td>
+        <td>SW inlets may allow rain splash during monsoon</td>
+        <td>60cm wide roof overhang + inward-facing louvres on windows</td>
+      </tr>
+      <tr>
+        <td><span class="tag orange">Summer</span> Hot NW wind</td>
+        <td>In June–August, dust-laden winds from NW can reduce benefit</td>
+        <td>Close NW windows during dust storms; open after wind shifts SW</td>
+      </tr>
+      <tr>
+        <td><span class="tag red">Sewer</span> Direct drain</td>
+        <td>If open drain is immediately adjacent, passive design is insufficient alone</td>
+        <td>Solid NE wall + drain cover petition to KMC is required additionally</td>
+      </tr>
+      <tr>
+        <td><span class="tag blue">Night</span> No wind</td>
+        <td>Stack effect weakens at night when temperatures equalize</td>
+        <td>Cross-ventilation from residual breeze still works. Ceiling fan assists.</td>
+      </tr>
+      <tr>
+        <td><span class="tag orange">Security</span> Open windows</td>
+        <td>Low inlet windows (50cm height) require security bars</td>
+        <td>Steel grill bars + mosquito mesh — both on same window frame</td>
+      </tr>
+      <tr>
+        <td><span class="tag blue">Roof</span> Twig material</td>
+        <td>Twig roofs absorb moisture in monsoon, can smell musty</td>
+        <td>Annual lime wash treatment on roof surface; ensure good drainage slope</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- ── FINAL SUMMARY ── -->
+  <div class="section" style="background: linear-gradient(135deg, #1a3a4a, #2d6a4f); color: white; border-radius: 16px;">
+    <div style="text-align:center; padding: 10px 0 30px 0;">
+      <div style="font-size:40px; margin-bottom:16px;">🏡</div>
+      <h2 style="font-size:26px; margin-bottom:8px; color:white;">Design Summary</h2>
+      <p style="opacity:0.8; margin-bottom:32px;">Karachi Airflow-Optimized Housing · Based on Owner's Sketch</p>
+    </div>
+
+    <div style="display:grid; grid-template-columns: repeat(3,1fr); gap:20px; margin-bottom:32px;">
+      <div style="background:rgba(255,255,255,0.12); border-radius:12px; padding:20px; text-align:center;">
+        <div style="font-size:32px; font-weight:800; color:#ffc832;">SW→NE</div>
+        <div style="font-size:12px; opacity:0.8; margin-top:4px;">Clean air path through house</div>
+      </div>
+      <div style="background:rgba(255,255,255,0.12); border-radius:12px; padding:20px; text-align:center;">
+        <div style="font-size:32px; font-weight:800; color:#ffc832;">450mm</div>
+        <div style="font-size:12px; opacity:0.8; margin-top:4px;">Raised plinth height</div>
+      </div>
+      <div style="background:rgba(255,255,255,0.12); border-radius:12px; padding:20px; text-align:center;">
+        <div style="font-size:32px; font-weight:800; color:#ffc832;">0 kWh</div>
+        <div style="font-size:12px; opacity:0.8; margin-top:4px;">Electricity for passive ventilation</div>
+      </div>
+    </div>
+
+    <div style="background:rgba(255,255,255,0.1); border-radius:10px; padding:20px; margin-bottom:20px;">
+      <h4 style="color:#ffc832; margin-bottom:12px;">The 5 Golden Rules for This House:</h4>
+      <ol style="padding-left:20px; line-height:2.2; font-size:14px; opacity:0.95;">
+        <li>SW wall = <strong>large openings low down</strong> (fresh air intake)</li>
+        <li>NE wall = <strong>small openings high up</strong> (stale air exit)</li>
+        <li>Lounge roof vent = <strong>stack effect engine</strong> (pulls air through house)</li>
+        <li>Raised plinth + P-traps = <strong>zero ground odors</strong></li>
+        <li>Offset entry + veranda = <strong>insect barrier</strong></li>
+      </ol>
+    </div>
+
+    <div style="text-align:center; opacity:0.6; font-size:12px;">
+      Document prepared for Engineering Review · Karachi Housing Project · March 2026<br>
+      Design based on owner's hand-drawn sketch · All dimensions approximate · Verify with licensed engineer before construction
+    </div>
+  </div>
+
+</div><!-- end .page -->
+
+</body>
+</html>
